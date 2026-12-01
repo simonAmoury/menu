@@ -1,0 +1,23 @@
+page {
+  background: #faf2ea;
+  color: #3a3530;
+  font-size: 28rpx;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+}
+
+/* 通用标签样式（忌口/偏好/本次用餐人） */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8rpx 20rpx;
+  border-radius: 28rpx;
+  font-size: 24rpx;
+  color: #fff;
+  margin: 0 10rpx 10rpx 0;
+  transition: transform 0.12s ease;
+}
+.chip:active { transform: scale(0.94); }
+.chip.avoid { background: linear-gradient(135deg, #f08a5d, #e8734a); }
+.chip.prefer { background: linear-gradient(135deg, #6bbf8a, #4a9e6e); }
+.chip.meal { background: #f0e3d6; color: #6d655d; }
+.chip.meal.on { background: linear-gradient(135deg, #f08a5d, #e8734a); color: #fff; }

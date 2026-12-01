@@ -1,0 +1,40 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+*.log
+
+# 运行时数据 / 爬虫产物（体积大，不入库）
+data/
+dist/
+node_modules/
+
+# 小程序端由 export_wx_data.py 生成的菜谱数据包
+wxapp/cloudrun/data/
+wxapp/cloudfunctions/*/recipes.compact.json.gz
+
+# 私密配置（LLM / OCR 密钥）
+wxapp/cloudfunctions/chat/llm-config.json
+wxapp/cloudrun/llm-config.json
+wxapp/cloudfunctions/ocr/ocr-config.json
+
+# 本地开发私有配置 / 截图
+.mcp.json
+project.private.config.json
+wxapp/project.private.config.json
+Snipaste_*.png
+小票.jpg
+.zcode/
+
+# 本地隐私 / 调试素材（不入库）
+/debug-llm-429-yesterday.md
+/定位使用申请.png
+/内容.txt
+/product-outline.md
+/_tmp_progress.py
+
+# 本地私有配置（AppID / 云环境 ID，真实值只保留在本地）
+wxapp/miniprogram/config.local.js
+wxapp/cloudbaserc.json
+wxapp/cloudrun/cloudbaserc.json
+

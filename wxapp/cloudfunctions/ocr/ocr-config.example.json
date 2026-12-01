@@ -1,0 +1,5 @@
+{
+  "SecretId": "填你的腾讯云SecretId",
+  "SecretKey": "填你的腾讯云SecretKey",
+  "Region": "ap-guangzhou"
+}

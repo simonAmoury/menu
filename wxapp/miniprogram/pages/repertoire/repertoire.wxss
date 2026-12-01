@@ -1,0 +1,58 @@
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(16rpx); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-12rpx); } to { opacity: 1; transform: translateX(0); } }
+
+.wrap {
+  padding: 24rpx; padding-bottom: 60rpx;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #fdf8f3 0%, #faf2ea 100%);
+}
+.empty { text-align: center; color: #9a918a; font-size: 26rpx; margin-top: 180rpx; line-height: 2; }
+.empty-icon { font-size: 72rpx; }
+.empty-title { font-size: 32rpx; font-weight: 600; color: #3a3530; }
+.empty-sub { font-size: 24rpx; color: #9a918a; padding: 0 60rpx; }
+
+.list {
+  background: #fffbf7; border: 2rpx solid #f3e8dd;
+  border-radius: 20rpx; padding: 6rpx 24rpx;
+  box-shadow: 0 4rpx 14rpx rgba(180, 160, 140, 0.05);
+}
+.item {
+  display: flex; align-items: center; gap: 20rpx;
+  padding: 26rpx 0; border-bottom: 2rpx dashed #f3ece4;
+  animation: slideIn 0.3s ease-out;
+  transition: background 0.15s;
+}
+.item:last-child { border-bottom: none; }
+.item:active { background: #fdf6ed; }
+.thumb {
+  width: 100rpx; height: 100rpx; border-radius: 18rpx;
+  overflow: hidden; flex-shrink: 0;
+  box-shadow: 0 3rpx 10rpx rgba(180, 160, 140, 0.12);
+}
+.thumb-img { width: 100%; height: 100%; }
+.thumb-ph {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, #f5ede3, #f0e3d6);
+  display: flex; align-items: center; justify-content: center; font-size: 44rpx;
+}
+.item-main { flex: 1; min-width: 0; }
+.name { font-size: 30rpx; font-weight: 600; color: #3a3530; }
+.meta-row { display: flex; align-items: center; gap: 12rpx; margin-top: 8rpx; min-width: 0; }
+.meta { font-size: 22rpx; color: #9a918a; }
+.plus {
+  flex-shrink: 0;
+  font-size: 20rpx; color: #e8734a; line-height: 1.4;
+  background: #fff3ea; border: 2rpx solid #f6ddcb;
+  border-radius: 20rpx; padding: 2rpx 14rpx;
+}
+.plus:active { background: #ffe8d6; transform: scale(0.96); }
+.arrow { color: #c9c0b8; font-size: 32rpx; }
+.rm {
+  flex-shrink: 0;
+  font-size: 22rpx; color: #c0492f;
+  background: #fdecea; border: 2rpx solid #f6d7d0;
+  border-radius: 24rpx; padding: 8rpx 20rpx;
+  margin-right: 10rpx;
+}
+.rm:active { background: #f9d9d3; transform: scale(0.96); }
+.foot-tip { text-align: center; font-size: 22rpx; color: #c9c0b8; margin-top: 24rpx; }

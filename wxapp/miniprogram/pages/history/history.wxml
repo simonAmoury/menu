@@ -1,0 +1,20 @@
+<view class="wrap">
+  <view wx:if="{{!cloudOk && sessions.length}}" class="notice">⚠️ 云端 chats 云函数不可用，当前仅显示本机记录（部署 chats 云函数后可跨设备）</view>
+
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+
+  <view wx:elif="{{!sessions.length}}" class="empty">
+    <view>还没有历史对话</view>
+    <view class="sub">回到推荐页聊一次，这里就会自动存档</view>
+  </view>
+
+  <view wx:else class="list">
+    <view wx:for="{{sessions}}" wx:key="id" class="item" bindtap="open" data-id="{{item.id}}">
+      <view class="item-main">
+        <view class="title">{{item.title}}</view>
+        <view class="meta">{{item.timeText}} · {{item.count}} 条消息</view>
+      </view>
+      <view class="del" catchtap="remove" data-id="{{item.id}}">🗑</view>
+    </view>
+  </view>
+</view>

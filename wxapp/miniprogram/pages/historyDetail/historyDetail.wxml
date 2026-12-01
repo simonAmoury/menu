@@ -1,0 +1,50 @@
+<view class="wrap">
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+
+  <view wx:elif="{{failed}}" class="empty">
+    <view>没有找到这段对话</view>
+    <view class="sub">可能已删除，或云端与本机都没有存档</view>
+  </view>
+
+  <block wx:else>
+    <view wx:for="{{messages}}" wx:key="index"
+          class="msg {{item.role === 'user' ? 'right' : ''}}">
+      <view wx:if="{{item.kind === 'text'}}" class="bubble {{item.role === 'user' ? 'user' : 'ai'}}">{{item.text}}</view>
+
+      <view wx:elif="{{item.kind === 'error'}}" class="bubble err">{{item.text}}</view>
+
+      <view wx:else class="bubble ai">
+        <view wx:if="{{item.intro}}" class="intro">{{item.intro}}</view>
+
+        <view wx:for="{{item.dishes}}" wx:for-item="d" wx:key="name" class="dish">
+          <view class="dish-head">
+            <text class="dish-name">{{d.name}}</text>
+            <text wx:if="{{d.source}}" class="dish-lib">📷 本地库</text>
+          </view>
+          <view wx:if="{{d.reason}}" class="reason">{{d.reason}}</view>
+
+          <image wx:if="{{d.image}}" src="{{d.image}}" mode="aspectFill" class="dish-img"
+                 lazy-load bindtap="previewImg" data-url="{{d.image}}" />
+          <view wx:if="{{d.imageKind === 'ref'}}" class="ref-tip">📷 参考图：{{d.refName}}</view>
+
+          <view wx:if="{{d.ingredients.length}}" class="ing">
+            <view wx:for="{{d.ingredients}}" wx:for-item="g" wx:for-index="gi" wx:key="gi" class="ing-line">
+              <text wx:if="{{g.kind}}" class="ing-kind">{{g.kind}}：</text>
+              <text wx:for="{{g.items}}" wx:for-item="it" wx:key="name" class="ing-item">{{it.name}}{{it.amount ? ' ' + it.amount : ''}}　</text>
+            </view>
+          </view>
+
+          <view wx:if="{{d.steps.length}}" class="steps">
+            <view wx:for="{{d.steps}}" wx:for-item="s" wx:for-index="si" class="step">
+              <text class="no">{{si + 1}}</text>
+              <image wx:if="{{s.imgRemote}}" src="{{s.imgRemote}}" mode="aspectFill" class="step-img"
+                     lazy-load bindtap="previewImg" data-url="{{s.imgRemote}}" />
+              <text class="stext">{{s.text}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="end-tip">— 已到最后 —</view>
+  </block>
+</view>

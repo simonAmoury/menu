@@ -1,0 +1,80 @@
+<view class="wrap">
+  <view class="head-tip">添加一起吃饭的人并设置忌口/偏好，推荐时全桌严格遵守。家人通过「家庭共享」加入后，这里的配置会自动同步。</view>
+
+  <view wx:for="{{people}}" wx:key="id" class="card">
+    <view class="card-head">
+      <input class="name-input" value="{{item.name}}" placeholder="成员名字"
+             bindblur="rename" data-id="{{item.id}}" />
+      <view class="meal-toggle {{item._on ? 'on' : ''}}"
+            bindtap="toggleMeal" data-id="{{item.id}}">{{item._on ? '✓ 本次同桌' : '加入本次'}}</view>
+      <view class="del" bindtap="removePerson" data-id="{{item.id}}">🗑</view>
+    </view>
+
+    <view class="sec">
+      <view class="sec-label avoid">🚫 忌口</view>
+      <view class="tags">
+        <view wx:for="{{item.avoid}}" wx:for-item="t" wx:key="*this" class="tag avoid"
+              bindtap="removeTag" data-id="{{item.id}}" data-kind="avoid" data-t="{{t}}">{{t}} ×</view>
+        <view class="tag add" bindtap="openSheet" data-id="{{item.id}}" data-kind="avoid">＋</view>
+      </view>
+    </view>
+
+    <view class="sec">
+      <view class="sec-label prefer">👍 偏好</view>
+      <view class="tags">
+        <view wx:for="{{item.prefer}}" wx:for-item="t" wx:key="*this" class="tag prefer"
+              bindtap="removeTag" data-id="{{item.id}}" data-kind="prefer" data-t="{{t}}">{{t}} ×</view>
+        <view class="tag add" bindtap="openSheet" data-id="{{item.id}}" data-kind="prefer">＋</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="add-card" bindtap="addPerson">＋ 添加成员</view>
+
+  <view wx:if="{{isAdmin}}" class="card">
+    <view class="inv-title">🛡 LLM 额度管理</view>
+    <view class="inv-sub">普通用户每日真实 LLM 次数上限（-1 不限）；点条目设置或重置</view>
+    <view wx:for="{{usage}}" wx:key="openid" class="usage-row" bindtap="tapUsage" data-idx="{{index}}">
+      <view class="u-main">
+        <text class="u-id">{{item.short}}</text>
+        <text wx:if="{{item.isAdmin}}" class="u-tag">管理员</text>
+      </view>
+      <view class="u-meta">今日 {{item.used}} / {{item.limit === -1 ? '∞' : item.limit}}</view>
+    </view>
+    <view wx:if="{{!usage.length}}" class="inv-empty">还没有用户用过真实 LLM</view>
+    <view class="scan-entry" bindtap="refreshUsage">🔄 刷新列表</view>
+  </view>
+
+  <button class="save" bindtap="save" disabled="{{saving}}">
+    {{saving ? '保存中…' : '保存偏好'}}
+  </button>
+  <view wx:if="{{saveTip}}" class="save-tip {{saveTip === '已保存 ✓' ? 'ok' : 'err'}}">{{saveTip}}</view>
+</view>
+
+<!-- 标签选择弹层 -->
+<view wx:if="{{sheet.open}}" class="mask" bindtap="closeSheet">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-bar"></view>
+    <view class="sheet-title">
+      设置{{sheet.kind === 'avoid' ? '忌口 🚫' : '偏好 👍'}}
+    </view>
+    <view class="sheet-sub">点标签勾选/取消，可连续多点；选完点「完成」</view>
+    <scroll-view scroll-y class="grid-wrap">
+      <view class="grid">
+        <view wx:for="{{sheetTags}}" wx:key="t"
+              class="gtag {{item.on ? 'on' : ''}}"
+              bindtap="toggleSheetTag" data-t="{{item.t}}">
+          {{item.t}}
+          <text class="ck">{{item.on ? '✓' : ''}}</text>
+        </view>
+      </view>
+      <view class="custom-row">
+        <input class="custom-input" value="{{sheetCustom}}" bindinput="onSheetCustom"
+               placeholder="没有合适的？输入自定义标签" confirm-type="done"
+               bindconfirm="addCustomTag" />
+        <button class="custom-add" bindtap="addCustomTag" size="mini">添加</button>
+      </view>
+    </scroll-view>
+    <button class="sheet-done" bindtap="closeSheet">完成</button>
+  </view>
+</view>

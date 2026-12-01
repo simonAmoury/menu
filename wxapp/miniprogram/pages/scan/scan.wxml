@@ -1,0 +1,35 @@
+<view class="wrap">
+  <view class="hero">
+    <view class="hero-icon">📷</view>
+    <view class="hero-title">扫购物小票进库存</view>
+    <view class="hero-sub">拍下小票/订单页，自动认出食材，勾选后并入冰箱库存</view>
+  </view>
+
+  <block wx:if="{{state === 'idle'}}">
+    <button class="scan-btn" bindtap="chooseAndScan">📷 拍摄 / 选择小票图片</button>
+    <view class="tip">识别后会先列出候选食材供你勾选确认，不会直接写入</view>
+  </block>
+
+  <block wx:elif="{{state === 'ocr'}}">
+    <view class="working">🔍 正在识别图片文字…</view>
+  </block>
+
+  <block wx:elif="{{state === 'extract'}}">
+    <view class="working">🧠 正在从小票内容里提取食材…</view>
+  </block>
+
+  <block wx:elif="{{state === 'confirm'}}">
+    <view class="count-bar">已选 {{chosenCount}}/{{candidates.length}} 项 · 点条目可取消或改名</view>
+    <view class="list">
+      <view wx:for="{{candidates}}" wx:key="t" class="item {{item.on ? '' : 'off'}}"
+            bindtap="toggleC" data-idx="{{index}}">
+        <text class="ck">{{item.on ? '☑' : '☐'}}</text>
+        <text class="t" catchtap="editC" data-idx="{{index}}">{{item.t}} ✎</text>
+      </view>
+    </view>
+    <button class="scan-btn" bindtap="confirmAdd" disabled="{{!chosenCount}}">
+      确认添加 {{chosenCount}} 项到库存
+    </button>
+    <view class="tip">重名会自动跳过；添加后可在「偏好 → 冰箱里的食材」里管理</view>
+  </block>
+</view>

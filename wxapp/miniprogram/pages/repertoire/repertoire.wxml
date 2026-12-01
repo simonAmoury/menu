@@ -1,0 +1,31 @@
+<view class="wrap">
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+
+  <view wx:elif="{{!items.length}}" class="empty">
+    <view class="empty-icon">🍳</view>
+    <view class="empty-title">还没有拿手菜</view>
+    <view class="empty-sub">推荐卡片下点「👍 采纳」，做过的菜就会进到这里；做得越多排得越靠前。</view>
+  </view>
+
+  <view wx:else class="list">
+    <view wx:for="{{items}}" wx:key="name" class="item"
+          bindtap="openDetail" longpress="tapItem" data-name="{{item.name}}">
+      <view class="thumb">
+        <image wx:if="{{item.cover}}" class="thumb-img" src="{{item.cover}}" mode="aspectFill"
+               lazy-load catchtap="previewImg" data-url="{{item.cover}}" />
+        <view wx:else class="thumb-ph">🍳</view>
+      </view>
+      <view class="item-main">
+        <view class="name">{{item.name}}</view>
+        <view class="meta-row">
+          <text class="meta">{{item.meta}}</text>
+          <view class="plus" catchtap="cookAgain" data-name="{{item.name}}">+1 次</view>
+        </view>
+      </view>
+      <view class="rm" catchtap="removeItem" data-name="{{item.name}}">移除</view>
+      <view class="arrow">›</view>
+    </view>
+  </view>
+
+  <view wx:if="{{items.length}}" class="foot-tip">今天又做了同款？点「+1 次」记一次；右侧「移除」可剔出菜谱。</view>
+</view>

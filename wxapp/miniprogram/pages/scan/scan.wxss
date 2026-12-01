@@ -1,0 +1,47 @@
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(16rpx); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-12rpx); } to { opacity: 1; transform: translateX(0); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+.wrap {
+  padding: 24rpx; padding-bottom: 60rpx;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #fdf8f3 0%, #faf2ea 100%);
+}
+.hero { text-align: center; margin: 40rpx 0 40rpx; animation: fadeInUp 0.4s ease-out; }
+.hero-icon { font-size: 76rpx; animation: pulse 2.5s ease-in-out infinite; }
+.hero-title { font-size: 36rpx; font-weight: 700; margin-top: 12rpx; color: #3a3530; }
+.hero-sub { font-size: 24rpx; color: #9a918a; margin-top: 10rpx; line-height: 1.7; }
+
+.scan-btn {
+  background: linear-gradient(135deg, #f08a5d 0%, #e8734a 100%);
+  color: #fff; border-radius: 22rpx; font-size: 30rpx;
+  padding: 14rpx 0; margin: 0 0 20rpx;
+  box-shadow: 0 6rpx 18rpx rgba(232, 115, 74, 0.32);
+  transition: transform 0.12s ease;
+}
+.scan-btn:active { transform: scale(0.97); }
+.scan-btn[disabled] { opacity: .5; }
+.tip { text-align: center; font-size: 22rpx; color: #c9c0b8; line-height: 1.8; }
+
+.working { text-align: center; font-size: 28rpx; color: #9a918a; margin-top: 120rpx; line-height: 2; }
+
+.count-bar {
+  font-size: 24rpx; color: #9a918a; margin-bottom: 16rpx;
+  padding: 0 4rpx;
+}
+.list {
+  background: #fffbf7; border: 2rpx solid #f3e8dd;
+  border-radius: 20rpx; padding: 6rpx 24rpx; margin-bottom: 26rpx;
+  box-shadow: 0 4rpx 14rpx rgba(180, 160, 140, 0.05);
+}
+.item {
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 22rpx 0; border-bottom: 2rpx dashed #f3ece4;
+  animation: slideIn 0.25s ease-out;
+  transition: background 0.15s;
+}
+.item:last-child { border-bottom: none; }
+.item:active { background: #fdf6ed; }
+.item.off .t { color: #c9c0b8; text-decoration: line-through; }
+.ck { font-size: 30rpx; color: #e8734a; }
+.t { font-size: 28rpx; color: #3a3530; flex: 1; }

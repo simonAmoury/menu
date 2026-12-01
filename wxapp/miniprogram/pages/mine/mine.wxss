@@ -1,0 +1,77 @@
+.page {
+  min-height: 100vh;
+  padding: 24rpx 28rpx;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #fdf8f3 0%, #faf2ea 100%);
+}
+
+/* 家庭概览 */
+.hero {
+  display: flex; align-items: center; gap: 20rpx;
+  padding: 30rpx 28rpx;
+  border-radius: 26rpx;
+  background: linear-gradient(135deg, #f08a5d 0%, #e8734a 100%);
+  box-shadow: 0 10rpx 26rpx rgba(232, 115, 74, 0.28);
+  transition: transform 0.12s ease;
+}
+.hero:active { transform: scale(0.985); }
+.hero-icon {
+  width: 92rpx; height: 92rpx;
+  display: flex; align-items: center; justify-content: center;
+  background-color: rgba(255, 255, 255, 0.22); border-radius: 50%;
+  flex-shrink: 0;
+  background-size: 46rpx 46rpx;
+}
+.hero-main { flex: 1; min-width: 0; }
+.hero-title { font-size: 34rpx; font-weight: 700; color: #fff; }
+.hero-sub { font-size: 23rpx; color: rgba(255, 255, 255, 0.86); margin-top: 8rpx; }
+
+/* 分组 */
+.group { margin-top: 34rpx; }
+.group-title {
+  font-size: 24rpx; color: #a89c92;
+  padding: 0 8rpx 12rpx; letter-spacing: 1rpx;
+}
+.rows {
+  background: #fff; border-radius: 22rpx; overflow: hidden;
+  box-shadow: 0 4rpx 18rpx rgba(160, 120, 90, 0.08);
+}
+.row {
+  display: flex; align-items: center; gap: 20rpx;
+  padding: 26rpx 24rpx;
+  background: #fff;
+  transition: background 0.12s ease;
+}
+.row:active { background: #fdf3ea; }
+.row + .row { border-top: 2rpx solid #f4ece2; }
+.row-icon {
+  width: 76rpx; height: 76rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34rpx;
+  background-color: #fdf1e6;
+  border-radius: 20rpx;
+}
+
+/* ===== 线性图标（与暖橘 UI 适配，base64 SVG） ===== */
+.ic {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 40rpx 40rpx;
+}
+.ic-family { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTg3MzRhIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSI5IiBjeT0iNyIgcj0iMy4yIi8+PHBhdGggZD0iTTMuNSAxOWMwLTMgMi41LTUgNS41LTVzNS41IDIgNS41IDUiLz48Y2lyY2xlIGN4PSIxNy41IiBjeT0iOC41IiByPSIyLjQiLz48cGF0aCBkPSJNMTYgMTljMC0yLjIgMS40LTMuOCAzLjUtMy44IDEgMCAxLjkuNCAyLjYgMSIvPjwvc3ZnPg=="); }
+.ic-avoid { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTg3MzRhIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI4LjUiLz48cGF0aCBkPSJNNiA2bDEyIDEyIi8+PC9zdmc+"); }
+.ic-fridge { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTg3MzRhIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSI1IiB5PSIzIiB3aWR0aD0iMTQiIGhlaWdodD0iMTgiIHJ4PSIyLjYiLz48cGF0aCBkPSJNNSAxMC41aDE0Ii8+PHBhdGggZD0iTTguNSA2LjV2MiIvPjxwYXRoIGQ9Ik04LjUgMTMuNXYyLjUiLz48L3N2Zz4="); }
+.ic-receipt { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTg3MzRhIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNiAzaDEydjE4bC0zLTItMyAyLTMtMi0zIDJWM3oiLz48cGF0aCBkPSJNOSA4aDYiLz48cGF0aCBkPSJNOSAxMmg0LjUiLz48L3N2Zz4="); }
+.ic-book { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTg3MzRhIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1LjVBMi41IDIuNSAwIDAxNi41IDNIMTl2MThINi41QTIuNSAyLjUgMCAwMTQgMTguNXYtMTN6Ii8+PHBhdGggZD0iTTggN2g3Ii8+PHBhdGggZD0iTTggMTFoNSIvPjwvc3ZnPg=="); }
+.ic-clock { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTg3MzRhIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI4LjUiLz48cGF0aCBkPSJNMTIgNy41VjEybDMgMiIvPjwvc3ZnPg=="); }
+.ic-brain { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTg3MzRhIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOS41IDE4aDUiLz48cGF0aCBkPSJNMTAuNSAyMWgzIi8+PHBhdGggZD0iTTEyIDNhNiA2IDAgMDAtMy42IDEwLjhjLjYuNSAxIDEuMiAxIDJWMTdoNS4ydi0xLjJjMC0uOC40LTEuNSAxLTJBNiA2IDAgMDAxMiAzeiIvPjwvc3ZnPg=="); }
+.ic-family-white { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSI5IiBjeT0iNyIgcj0iMy4yIi8+PHBhdGggZD0iTTMuNSAxOWMwLTMgMi41LTUgNS41LTVzNS41IDIgNS41IDUiLz48Y2lyY2xlIGN4PSIxNy41IiBjeT0iOC41IiByPSIyLjQiLz48cGF0aCBkPSJNMTYgMTljMC0yLjIgMS40LTMuOCAzLjUtMy44IDEgMCAxLjkuNCAyLjYgMSIvPjwvc3ZnPg=="); }
+.row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.row-title { font-size: 29rpx; color: #3a3530; font-weight: 600; }
+.row-sub {
+  font-size: 22rpx; color: #a89c92; margin-top: 6rpx;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.arrow { font-size: 30rpx; color: #cfc4ba; flex-shrink: 0; }
+
+.bottom-pad { height: 40rpx; }

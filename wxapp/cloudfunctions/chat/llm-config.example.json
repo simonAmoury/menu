@@ -1,0 +1,13 @@
+{
+  "MOCK": false,
+  "TOPIC_GUARD": true,
+  "BASE_URL": "https://api.keketoken.com/v1",
+  "API_KEY": "sk-你的key",
+  "MODEL": "deepseek-v4.1-flash",
+  "MAX_TOKENS": 8192,
+  "GUARD_MAX_TOKENS": 512,
+  "GUARD_TIMEOUT_MS": 15000,
+  "TIMEOUT_MS": 55000,
+  "ADMIN_OPENIDS": [],
+  "DEFAULT_DAILY_LIMIT": -1
+}

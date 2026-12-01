@@ -1,0 +1,58 @@
+<view class="wrap">
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+
+  <block wx:elif="{{found}}">
+    <image wx:if="{{recipe.coverRemote}}" class="cover" src="{{recipe.coverRemote}}" mode="aspectFill"
+           lazy-load bindtap="previewImg" data-url="{{recipe.coverRemote}}" />
+    <view wx:else class="cover cover-ph">🍳</view>
+    <view class="title-row">
+      <text class="title">{{name}}</text>
+      <text wx:if="{{fbText}}" class="fb">{{fbText}}</text>
+    </view>
+    <view class="meta-row">
+      <text wx:if="{{recipe.calories || recipe.calories === 0}}" class="meta-chip calorie">约 {{recipe.calories}} 千卡/整道</text>
+      <text wx:if="{{recipe.difficulty}}" class="meta-chip">难度 {{recipe.difficulty}}/5</text>
+      <text wx:if="{{recipe.kind === 'condiment'}}" class="meta-chip kind">配料/蘸料</text>
+    </view>
+    <view wx:if="{{recipe.calories || recipe.calories === 0}}" class="calorie-note">{{recipe.calorieNote}}</view>
+    <view wx:if="{{recipe.source}}" class="source">图文来自本地菜谱库</view>
+
+    <view wx:if="{{recipe.ingredients.length}}" class="card">
+      <view class="card-title">🥬 食材清单</view>
+      <view wx:for="{{recipe.ingredients}}" wx:for-item="g" wx:key="kind" class="ing-line">
+        <text wx:if="{{g.kind}}" class="ing-kind">{{g.kind}}：</text>
+        <text wx:for="{{g.items}}" wx:for-item="it" wx:key="name" class="ing-item">{{it.name}}{{it.amount ? ' ' + it.amount : ''}}　</text>
+      </view>
+    </view>
+
+    <view wx:if="{{recipe.steps.length}}" class="card">
+      <view class="card-title">👩‍🍳 做法步骤<text wx:if="{{recipe.stepsNote}}" class="ref-badge">参考做法</text></view>
+      <view wx:if="{{recipe.stepsNote}}" class="note-text ref-note">{{recipe.stepsNote}}</view>
+      <view wx:for="{{recipe.steps}}" wx:for-item="s" wx:for-index="si" wx:key="si" class="step">
+        <text class="no">{{si + 1}}</text>
+        <image wx:if="{{s.imgRemote}}" class="step-img" src="{{s.imgRemote}}" mode="aspectFill"
+               lazy-load bindtap="previewImg" data-url="{{s.imgRemote}}" />
+        <text class="stext">{{s.text}}</text>
+      </view>
+    </view>
+
+    <view wx:else class="card">
+      <view class="card-title">ℹ️ 说明</view>
+      <view class="note-text">{{recipe.note || '该菜品来源未提供详细做法，可参考上方食材自行制作。'}}</view>
+    </view>
+
+    <view class="join-btn {{joined ? 'done' : ''}}" bindtap="joinRepertoire">
+      {{joined ? '✓ 已加入我的菜谱' : '＋ 加入我的菜谱'}}
+    </view>
+  </block>
+
+  <view wx:else class="empty">
+    <view class="empty-icon">📖</view>
+    <view class="empty-title">菜谱库暂未收录「{{name}}」的图文做法</view>
+    <view wx:if="{{refName}}" class="empty-sub">可以参考近似菜「{{refName}}」的做法</view>
+    <view class="search-row">
+      <button class="btn" bindtap="openSearch" data-url="https://search.bilibili.com/all?keyword={{name}}">📺 视频教程</button>
+      <button class="btn" bindtap="openSearch" data-url="https://www.xiachufang.com/search/?keyword={{name}}">👨‍🍳 下厨房</button>
+    </view>
+  </view>
+</view>

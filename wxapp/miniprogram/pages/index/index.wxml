@@ -1,0 +1,210 @@
+<view class="page">
+  <view class="top-btns">
+    <view class="mock-btn {{mockMode ? 'on' : ''}}" bindtap="toggleMock">
+      {{mockMode ? '🧪 Mock' : '⚡ 真实LLM'}}
+    </view>
+  </view>
+
+  <!-- ===== 首屏：条件收敛，只做一次配置 ===== -->
+  <scroll-view wx:if="{{landing}}" class="landing" scroll-y>
+    <view class="landing-inner">
+      <view class="landing-hero">
+        <view class="landing-emoji">🍳</view>
+        <view class="landing-title">今晚吃点什么？</view>
+        <view class="landing-sub">选好条件，点一下就开始配</view>
+      </view>
+
+      <view class="sel-bar">
+        <text class="sel-label">已选</text>
+        <text class="sel-text">{{selSummary}}</text>
+      </view>
+
+      <!-- 谁在吃 -->
+      <view class="card">
+        <view class="card-head">
+          <text class="card-title">谁在吃</text>
+          <text class="card-note">{{selChips.length}} 位家人</text>
+        </view>
+        <view class="p-chip-row">
+          <view wx:for="{{selChips}}" wx:key="id" class="p-chip on"
+                bindtap="toggleChip" data-id="{{item.id}}">{{item.name}}</view>
+          <view class="p-chip add" bindtap="openPeopleModal">+ 添加家人</view>
+        </view>
+        <view wx:if="{{!chips.length}}" class="empty-tip">还没有家人，可先在「我的」里添加</view>
+      </view>
+
+      <!-- 怎么吃 -->
+      <view class="card">
+        <view class="card-head">
+          <text class="card-title">怎么吃</text>
+          <text class="card-note">{{planSummary}}</text>
+        </view>
+        <view class="seg big">
+          <view class="seg-item {{planMode === 'dish' ? 'on' : ''}}" bindtap="setPlanMode" data-v="dish">一道菜</view>
+          <view class="seg-item {{planMode === 'table' ? 'on' : ''}}" bindtap="setPlanMode" data-v="table">一整桌</view>
+        </view>
+        <view class="p-chip-row">
+          <view wx:if="{{planMode === 'table'}}" class="p-chip" bindtap="adjustStruct" data-kind="meat">荤 {{structShown.meat}}</view>
+          <view wx:if="{{planMode === 'table'}}" class="p-chip" bindtap="adjustStruct" data-kind="veg">素 {{structShown.veg}}</view>
+          <view wx:if="{{planMode === 'table'}}" class="p-chip" bindtap="adjustStruct" data-kind="soup">汤 {{structShown.soup}}</view>
+          <view class="p-chip" bindtap="adjustDiners">{{diners}} 人</view>
+        </view>
+        <view wx:if="{{structManual}}" class="tip-line">
+          <text class="tip-text">荤素汤已手动指定</text>
+          <text class="tip-link" bindtap="resetStruct">恢复默认</text>
+        </view>
+      </view>
+
+      <!-- 天气与库存 -->
+      <view class="card">
+        <view class="card-head">
+          <text class="card-title">天气与库存</text>
+        </view>
+        <view class="p-chip-row">
+          <view class="p-chip {{weatherText ? 'on' : ''}}" bindtap="pickCity">{{weatherText || '获取所在城市'}}</view>
+          <view wx:if="{{invCount}}" class="p-chip {{invMode === 'strict' ? 'on' : ''}}" bindtap="pickInvMode">
+            {{invMode === 'strict' ? '只用库存食材' : '库存优先·可加购'}}
+          </view>
+        </view>
+        <view wx:if="{{!invCount}}" class="empty-tip">在「我的」里录入冰箱食材，会优先用掉</view>
+      </view>
+
+      <!-- 补充要求（默认收起） -->
+      <view class="note-toggle" bindtap="toggleNote">
+        {{noteOpen ? '− 收起补充要求' : (inputValue ? '+ 补充要求（已填写）' : '+ 补充要求（可不填）')}}
+      </view>
+      <view wx:if="{{noteOpen}}" class="card">
+        <textarea class="landing-input" value="{{inputValue}}" auto-height maxlength="500"
+                  placeholder="例如：想吃点热乎的、20 分钟搞定、清淡一点"
+                  bindinput="onInput" />
+      </view>
+
+      <view class="go {{busy ? 'busy' : ''}}" bindtap="startRecommend">
+        <text wx:if="{{!busy}}">开始推荐</text>
+        <view wx:else class="mini-dots"><view></view><view></view><view></view></view>
+      </view>
+      <view class="landing-foot">点一下，按上面的条件配一桌</view>
+    </view>
+  </scroll-view>
+
+  <block wx:else>
+    <!-- 对话模式 -->
+    <view class="back-btn" bindtap="backHome">‹ 回首页</view>
+    <scroll-view class="chat" scroll-y scroll-top="{{scrollTop}}" scroll-with-animation>
+      <view wx:for="{{messages}}" wx:key="id"
+            class="msg {{item.role === 'user' ? 'right' : ''}} {{item._animate ? 'fade-in' : ''}}">
+        <view wx:if="{{item.kind === 'text'}}" class="bubble {{item.role === 'user' ? 'user' : 'ai'}}">{{item.text}}</view>
+
+        <view wx:elif="{{item.kind === 'loading'}}" class="bubble ai loading">
+          <view class="typing">
+            <view class="dot"></view><view class="dot"></view><view class="dot"></view>
+          </view>
+          <text class="loading-text">{{loadingTip}}</text>
+        </view>
+
+        <view wx:elif="{{item.kind === 'error'}}" class="bubble err">{{item.text}}</view>
+
+        <view wx:else class="bubble ai">
+          <view wx:if="{{item.intro}}" class="intro">{{item.intro}}</view>
+
+          <view wx:for="{{item.dishes}}" wx:for-item="d" wx:for-index="di" wx:key="name" class="dish">
+            <view class="dish-head">
+              <text class="dish-name">{{d.name}}</text>
+              <text wx:if="{{d.known}}" class="dish-known">✓ 已会做</text>
+              <text wx:else class="dish-new">✨ 新菜</text>
+              <text wx:if="{{d.source}}" class="dish-lib">📖 本地库</text>
+              <text wx:if="{{d.unverified}}" class="dish-unv">⚠️ 菜名待核实</text>
+            </view>
+            <view wx:if="{{d.reason}}" class="reason">{{d.reason}}</view>
+            <view wx:if="{{d.missingText}}" class="missing">🛒 还需：{{d.missingText}}</view>
+
+            <view wx:if="{{d.image && !d.imageBroken}}" class="dish-img-wrap">
+              <image src="{{d.image}}" mode="aspectFill" class="dish-img"
+                     lazy-load bindtap="previewImg" data-url="{{d.image}}"
+                     binderror="onDishImgError" data-mi="{{index}}" data-di="{{di}}" />
+            </view>
+            <view wx:if="{{d.imageKind === 'ref'}}" class="ref-tip">📷 参考图：{{d.refName}}</view>
+
+            <view wx:if="{{d.ingredients.length}}" class="ing">
+              <view wx:for="{{d.ingredients}}" wx:for-item="g" wx:for-index="gi" wx:key="gi" class="ing-line">
+                <text wx:if="{{g.kind}}" class="ing-kind">{{g.kind}}：</text>
+                <text wx:for="{{g.items}}" wx:for-item="it" wx:key="name" class="ing-item">{{it.name}}{{it.amount ? ' ' + it.amount : ''}}　</text>
+              </view>
+            </view>
+
+            <view wx:if="{{d.steps.length}}" class="steps">
+              <view wx:for="{{d.steps}}" wx:for-item="s" wx:for-index="si" class="step">
+                <view class="no">{{si + 1}}</view>
+                <image wx:if="{{s.imgRemote}}" src="{{s.imgRemote}}" mode="aspectFill" class="step-img"
+                       lazy-load bindtap="previewImg" data-url="{{s.imgRemote}}" />
+                <text class="stext">{{s.text}}</text>
+              </view>
+            </view>
+
+            <view wx:if="{{d.fb}}" class="fb-state {{d.fb.kind}}">{{d.fb.text}}</view>
+            <view class="fb-row">
+              <view class="fb-btn adopt" bindtap="onDishFeedback" data-mid="{{item.id}}" data-di="{{di}}" data-action="adopt">👍 采纳</view>
+              <view class="fb-btn temp" bindtap="onDishFeedback" data-mid="{{item.id}}" data-di="{{di}}" data-action="temp">⏸ 暂避</view>
+              <view class="fb-btn reject" bindtap="onDishFeedback" data-mid="{{item.id}}" data-di="{{di}}" data-action="reject">👎 不做</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="bottom-pad"></view>
+    </scroll-view>
+
+    <view class="foot">
+      <view class="foot-bar">
+        <text class="foot-sum">{{selSummary}}</text>
+        <view class="again-chip {{busy ? 'disabled' : ''}}" bindtap="onAgain">↻ 换一批</view>
+      </view>
+      <view class="composer">
+        <textarea class="input" value="{{inputValue}}" auto-height maxlength="500"
+                  placeholder="再说点要求，或直接问某道菜…" confirm-type="send" bindconfirm="onSendTap"
+                  bindinput="onInput" disabled="{{busy}}" />
+        <view class="send {{busy ? 'disabled' : ''}}" bindtap="onSendTap">
+          <text wx:if="{{!busy}}">发送</text>
+          <view wx:else class="mini-dots"><view></view><view></view><view></view></view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 人数 / 荤素汤选择弹层 -->
+  <view wx:if="{{pickerShow}}" class="mask" bindtap="closePicker">
+    <view class="dialog" catchtap="noop">
+      <view class="dialog-title">{{pickerTitle}}</view>
+      <scroll-view class="dialog-list" scroll-y>
+        <view wx:for="{{pickerOptions}}" wx:key="value"
+              class="dialog-item {{item.value === pickerActive ? 'active' : ''}}"
+              bindtap="pickOption" data-i="{{index}}">
+          <text class="dialog-name">{{item.label}}</text>
+          <view class="tick {{item.value === pickerActive ? 'on' : ''}}">{{item.value === pickerActive ? '✓' : ''}}</view>
+        </view>
+      </scroll-view>
+      <view class="dialog-btns">
+        <view class="dialog-btn ghost" bindtap="closePicker">取消</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加家人弹窗 -->
+  <view wx:if="{{peopleModal}}" class="mask" bindtap="closePeopleModal">
+    <view class="dialog" catchtap="noop">
+      <view class="dialog-title">谁在吃</view>
+      <view class="dialog-sub">勾选本次用餐的家人</view>
+      <scroll-view class="dialog-list" scroll-y>
+        <view wx:for="{{modalPeople}}" wx:key="id" class="dialog-item"
+              bindtap="toggleModalPerson" data-id="{{item.id}}">
+          <text class="dialog-name">{{item.name}}</text>
+          <view class="tick {{item.on ? 'on' : ''}}">{{item.on ? '✓' : ''}}</view>
+        </view>
+        <view wx:if="{{!modalPeople.length}}" class="empty-tip">还没有家人，可先在「我的」里添加</view>
+      </scroll-view>
+      <view class="dialog-btns">
+        <view class="dialog-btn ghost" bindtap="closePeopleModal">取消</view>
+        <view class="dialog-btn primary" bindtap="confirmPeopleModal">确定</view>
+      </view>
+    </view>
+  </view>
+</view>

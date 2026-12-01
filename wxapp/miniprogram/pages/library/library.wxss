@@ -1,0 +1,115 @@
+@import "../../styles/weui.wxss";
+
+.page {
+  display: flex; flex-direction: column; height: 100vh;
+  background: linear-gradient(180deg, #fdf8f3 0%, #faf2ea 100%);
+}
+
+/* 搜索 */
+.search-row {
+  display: flex; align-items: center; gap: 14rpx;
+  margin: 18rpx 24rpx 14rpx; padding: 0 24rpx;
+  background: #fffbf7; border: 2rpx solid #f3e8dd;
+  border-radius: 999rpx; flex-shrink: 0;
+  box-shadow: 0 2rpx 10rpx rgba(180, 160, 140, 0.06);
+}
+.search-icon { font-size: 28rpx; color: #b9b0a5; }
+.search-input { flex: 1; font-size: 28rpx; padding: 18rpx 0; color: #3a3530; }
+
+/* 左右分栏 */
+.body { flex: 1; min-height: 0; display: flex; }
+
+/* 左侧大类导轨 */
+.rail {
+  width: 176rpx; flex-shrink: 0;
+  background: #f5ede3;
+}
+.rail-item {
+  position: relative; padding: 30rpx 14rpx 30rpx 20rpx;
+  font-size: 25rpx; color: #6d655d; line-height: 1.4;
+  display: flex; flex-direction: column; gap: 4rpx;
+  transition: all 0.2s ease;
+}
+.rail-item:active { background: #efe6da; }
+.rail-item.on {
+  background: linear-gradient(90deg, #fdf8f3, #faf2ea);
+  color: #d05a32; font-weight: 600;
+}
+.rail-item.on::before {
+  content: ''; position: absolute; left: 0; top: 25%;
+  width: 6rpx; height: 50%;
+  background: linear-gradient(180deg, #f6b352, #e8734a);
+  border-radius: 3rpx;
+}
+.rail-count { font-size: 20rpx; color: #b9b0a5; font-weight: 400; }
+
+/* 右侧内容 */
+.content { flex: 1; min-width: 0; }
+.subwrap {
+  display: flex; flex-wrap: wrap; gap: 12rpx;
+  padding: 16rpx 16rpx 4rpx;
+}
+.cat-chip.sub {
+  font-size: 22rpx; padding: 10rpx 22rpx; color: #8a8178;
+  background: #fff; border: 2rpx solid #f0e3d6; border-radius: 999rpx;
+  transition: all 0.15s ease;
+}
+.cat-chip.sub:active { transform: scale(0.94); }
+.cat-chip.sub.on {
+  background: linear-gradient(135deg, #f08a5d, #e8734a);
+  border-color: transparent; color: #fff;
+}
+
+.count-bar { font-size: 22rpx; color: #9a918a; padding: 12rpx 16rpx 6rpx; }
+.count-bar .sep { margin: 0 10rpx; color: #e0d8cf; }
+
+/* 双列网格 */
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(16rpx); } to { opacity: 1; transform: translateY(0); } }
+.grid { display: flex; flex-wrap: wrap; gap: 16rpx; padding: 6rpx 16rpx 0; }
+.cell {
+  width: calc((100% - 16rpx) / 2);
+  background: #fffbf7; border: 2rpx solid #f3e8dd;
+  border-radius: 20rpx; overflow: hidden; padding-bottom: 14rpx;
+  box-shadow: 0 4rpx 14rpx rgba(180, 160, 140, 0.06);
+  animation: fadeInUp 0.3s ease-out;
+  transition: transform 0.15s ease;
+}
+.cell:active { transform: scale(0.97); }
+.imgwrap { position: relative; }
+.cell-img { width: 100%; height: 240rpx; display: block; }
+.cell-img.ph {
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #f5ede3, #f0e3d6);
+  font-size: 60rpx;
+}
+.lib-badge {
+  position: absolute; right: 10rpx; top: 10rpx;
+  font-size: 20rpx; padding: 6rpx 14rpx; border-radius: 999rpx;
+  background: rgba(0, 0, 0, 0.45); color: #fff;
+  backdrop-filter: blur(8rpx);
+}
+.lib-badge.on { background: linear-gradient(135deg, #6bbf8a, #2e7d32); }
+.cell-name {
+  font-size: 27rpx; font-weight: 600; color: #3a3530;
+  padding: 12rpx 16rpx 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cell-cat {
+  font-size: 20rpx; color: #d05a32; padding: 4rpx 16rpx 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cell-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8rpx; padding: 6rpx 16rpx 0; }
+.cell-cal { font-size: 20rpx; color: #8a8178; }
+.kind-badge { font-size: 18rpx; color: #8b5e34; background: #f7ead9; border-radius: 8rpx; padding: 2rpx 8rpx; }
+.tip { text-align: center; color: #9a918a; font-size: 24rpx; padding: 40rpx 0; }
+.tip.err { color: #b3261e; }
+.err-hint { font-size: 22rpx; color: #9a918a; margin-top: 10rpx; padding: 0 40rpx; line-height: 1.7; }
+.retry {
+  margin-top: 20rpx;
+  background: linear-gradient(135deg, #f08a5d, #e8734a);
+  color: #fff; border-radius: 999rpx; font-size: 26rpx;
+  padding: 0 60rpx; margin-left: auto; margin-right: auto;
+  box-shadow: 0 4rpx 12rpx rgba(232, 115, 74, 0.3);
+}
+.span2 { width: 100%; }
+.bottom-pad { height: 30rpx; }

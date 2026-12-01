@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>私人菜谱助手</title>
+<script src="/vendor/marked.min.js"></script>
+<script src="/vendor/purify.min.js"></script>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --primary: #e8734a;
+    --primary-dark: #d05a32;
+    --avoid: #e8734a;
+    --prefer: #4a9e6e;
+    --text: #3a3530;
+    --muted: #9a918a;
+    --border: #eee6dd;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 14px 24px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 { font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  header .sub { font-size: 12px; color: var(--muted); }
+  #pref-toggle {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #pref-toggle:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* ---------- 偏好面板 ---------- */
+  #pref-panel {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: none;
+  }
+  #pref-panel.open { display: block; }
+  .pref-group { margin-bottom: 14px; }
+  .pref-group:last-child { margin-bottom: 0; }
+  .pref-group h3 { font-size: 13px; margin-bottom: 8px; font-weight: 600; }
+  .pref-group h3 .hint { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 16px;
+    font-size: 13px;
+    color: #fff;
+  }
+  .chip.avoid { background: var(--avoid); }
+  .chip.prefer { background: var(--prefer); }
+  .chip button {
+    border: none; background: rgba(255,255,255,.25); color: #fff;
+    width: 15px; height: 15px; border-radius: 50%;
+    cursor: pointer; font-size: 11px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    opacity: .7;
+  }
+  .chip button:hover { background: rgba(255,255,255,.5); opacity: 1; }
+  .chip-input {
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+    padding: 5px 10px;
+    font-size: 13px;
+    width: 130px;
+    outline: none;
+    color: var(--text);
+    background: transparent;
+  }
+  .chip-input:focus { border-color: var(--primary); }
+
+  /* ---------- 人员卡片 ---------- */
+  .pref-cards {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start;
+  }
+  .person-card {
+    flex: 1 1 260px; max-width: 340px;
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 12px 14px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .person-card.on {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(232, 115, 74, .12);
+  }
+  .pc-head {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+  }
+  .pc-check {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--muted); cursor: pointer; user-select: none;
+    white-space: nowrap;
+  }
+  .pc-check input { accent-color: var(--primary); cursor: pointer; }
+  .pc-name {
+    flex: 1; font-weight: 600; font-size: 15px;
+    cursor: text; border-radius: 6px; padding: 1px 6px; min-width: 40px;
+  }
+  .pc-name:hover { background: var(--bg); }
+  .pc-name:focus {
+    outline: none; background: var(--bg);
+    box-shadow: 0 0 0 1.5px var(--primary);
+  }
+  .pc-del {
+    border: none; background: none; color: #c9c0b8; cursor: pointer;
+    font-size: 16px; line-height: 1; padding: 2px 6px; border-radius: 6px;
+  }
+  .pc-del:hover { background: #fdecea; color: #b3261e; }
+  .pc-row { margin-top: 8px; }
+  .pc-row .pc-label {
+    font-size: 12px; color: var(--muted); display: block; margin-bottom: 5px;
+  }
+  .pc-row .chips { gap: 6px; }
+  .pc-row .chip { font-size: 12px; padding: 3px 8px; }
+  .pc-row .chip button { width: 14px; height: 14px; }
+  .pc-row .chip-input { width: 90px; padding: 3px 8px; font-size: 12px; }
+  .pc-row .chip > span { cursor: text; }
+  .pc-row .chip > span:hover { text-decoration: underline dotted rgba(255,255,255,.7); }
+  .pc-row .chip-input.editing { width: 100px; border-style: solid; border-color: var(--primary); }
+  .tag-select {
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 3px 6px; font-size: 12px; color: var(--text);
+    background: var(--card); outline: none; cursor: pointer;
+    max-width: 96px;
+  }
+  .tag-select:focus { border-color: var(--primary); }
+  .person-card.add-card {
+    flex: 0 0 120px; min-height: 110px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; border-style: dashed; color: var(--muted); cursor: pointer;
+    background: transparent;
+  }
+  .person-card.add-card:hover { border-color: var(--primary); color: var(--primary); }
+  .person-card.add-card .add-title { font-size: 13px; }
+  .person-card.add-card input {
+    border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px;
+    font-size: 13px; width: 100px; outline: none; text-align: center;
+  }
+  .pref-empty { font-size: 13px; color: var(--muted); }
+
+  /* 本次用餐人勾选 */
+  #meal-row {
+    max-width: 820px; margin: 0 auto 10px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .meal-label { font-size: 13px; color: var(--muted); }
+  .chip.meal {
+    background: #e3dcd3; color: var(--text); cursor: pointer; user-select: none;
+  }
+  .chip.meal.on { background: var(--primary); color: #fff; }
+  #pref-save {
+    margin-top: 14px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 24px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  #pref-save:hover { background: var(--primary-dark); }
+  #pref-save:disabled { opacity: .5; cursor: default; }
+  .save-tip { font-size: 12px; color: var(--prefer); margin-left: 10px; }
+
+  /* ---------- 聊天区 ---------- */
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+  }
+  #messages { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .msg { display: flex; }
+  .msg.user { justify-content: flex-end; }
+  .bubble {
+    max-width: 82%;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    line-height: 1.7;
+    word-break: break-word;
+  }
+  .msg.user .bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.assistant .bubble {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .bubble.error { background: #fdecea; border: 1px solid #f5c6c0; color: #b3261e; }
+  .bubble h1,.bubble h2,.bubble h3 { margin: 10px 0 6px; font-size: 15px; }
+  .bubble h1 { font-size: 16px; }
+  .bubble ul,.bubble ol { padding-left: 20px; margin: 6px 0; }
+  .bubble p { margin: 6px 0; }
+  .bubble strong { color: var(--primary-dark); }
+  .bubble code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  .bubble pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px 10px 12px;
+    margin: 8px 0;
+    max-width: 100%;
+    white-space: pre-wrap;   /* 超长行折行，不撑破气泡 */
+    word-break: break-all;
+    font-size: 12px;
+    font-family: Consolas, "Courier New", monospace;
+    line-height: 1.5;
+  }
+  .bubble pre code { background: none; padding: 0; font-size: inherit; }
+
+  /* ---------- 菜谱卡片 ---------- */
+  .dish-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    background: var(--bg);
+  }
+  .dish-card > h3 { margin: 0 0 8px; }
+  .dish-card .dish-source { font-size: 12px; color: var(--muted); margin: -4px 0 8px; }
+  .dish-card .dish-source a { color: var(--muted); }
+  .dish-cover {
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .dish-step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 10px 0;
+  }
+  .dish-step img {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .dish-step .step-text { font-size: 13px; line-height: 1.6; padding-top: 2px; }
+  .dish-step .step-no { display: inline-block; background: var(--primary); color: #fff;
+    border-radius: 50%; width: 18px; height: 18px; font-size: 11px; text-align: center;
+    line-height: 18px; margin-right: 6px; flex-shrink: 0; }
+  .dish-img-wrap {
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0ebe3;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .dish-img-wrap .ph { padding: 8px; }
+  .dish-img {
+    width: 100%;
+    max-height: 260px;
+    object-fit: cover;
+    display: none;
+  }
+  .dish-img-wrap.loaded { min-height: 0; }
+  .dish-img-wrap.loaded .ph { display: none; }
+  .dish-img-wrap.loaded .dish-img { display: block; }
+  .dish-links { display: flex; gap: 16px; margin-top: 10px; font-size: 13px; }
+  .dish-links a { color: var(--primary-dark); text-decoration: none; }
+  .dish-links a:hover { text-decoration: underline; }
+  .dish-card img { cursor: zoom-in; }
+  .img-error {
+    background: #fdecea; border: 1px solid #f5c6c0; color: #b3261e;
+    border-radius: 8px; padding: 8px 10px; font-size: 12px;
+    margin: 6px 0; text-align: center;
+  }
+
+  /* 食材清单 */
+  .dish-ingredients {
+    background: #f6f1e9;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .dish-ingredients b { color: var(--primary-dark); margin-right: 4px; }
+
+  /* 图片放大层 */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(20, 16, 12, .88);
+    display: none; align-items: center; justify-content: center;
+    cursor: zoom-out;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img {
+    max-width: 92vw; max-height: 90vh;
+    border-radius: 10px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.5);
+  }
+  #lightbox .lb-tip {
+    position: absolute; bottom: 18px; left: 0; right: 0;
+    text-align: center; color: rgba(255,255,255,.6); font-size: 12px;
+  }
+  .bubble table { border-collapse: collapse; margin: 8px 0; }
+  .bubble th,.bubble td { border: 1px solid var(--border); padding: 4px 10px; font-size: 13px; }
+  .welcome { text-align: center; color: var(--muted); font-size: 14px; margin-top: 60px; line-height: 2; }
+
+  /* ---------- 输入区 ---------- */
+  footer {
+    padding: 14px 24px 20px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+  }
+  #input-row {
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    gap: 10px;
+  }
+  #user-input {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+    min-height: 46px;
+    max-height: 140px;
+    color: var(--text);
+    background: var(--bg);
+  }
+  #user-input:focus { border-color: var(--primary); }
+  #send-btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 0 26px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  #send-btn:hover { background: var(--primary-dark); }
+  #send-btn:disabled { opacity: .5; cursor: default; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🥘 私人菜谱助手</h1>
+    <div class="sub">根据你的忌口和口味偏好推荐菜谱</div>
+  </div>
+  <button id="pref-toggle">⚙️ 偏好设置</button>
+</header>
+
+<div id="pref-panel">
+  <div class="pref-cards" id="people-cards"></div>
+  <button id="pref-save">保存</button>
+  <span class="save-tip" id="save-tip"></span>
+</div>
+
+<div id="chat">
+  <div id="messages">
+    <div class="welcome">
+      告诉我你现在想吃什么，我来推荐 🍜<br>
+      例如：「今晚想吃点热乎的」「想喝汤」「加班回家 20 分钟能搞定的晚饭」
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div id="meal-row">
+    <span class="meal-label">🍽 本次给谁吃：</span>
+    <div class="chips" id="meal-chips"></div>
+  </div>
+  <div id="input-row">
+    <textarea id="user-input" rows="1" placeholder="说说你现在的想法…" enterkeyhint="send"></textarea>
+    <button id="send-btn">发送</button>
+  </div>
+</footer>
+
+<div id="lightbox">
+  <img id="lightbox-img" alt="">
+  <div class="lb-tip">点击任意处关闭</div>
+</div>
+
+<script>
+const state = { people: [], mealSelection: [], history: [], busy: false };
+
+const els = {
+  toggle: document.getElementById('pref-toggle'),
+  panel: document.getElementById('pref-panel'),
+  peopleCards: document.getElementById('people-cards'),
+  mealChips: document.getElementById('meal-chips'),
+  save: document.getElementById('pref-save'),
+  saveTip: document.getElementById('save-tip'),
+  messages: document.getElementById('messages'),
+  chat: document.getElementById('chat'),
+  input: document.getElementById('user-input'),
+  send: document.getElementById('send-btn'),
+};
+
+/* ---------- 偏好设置（人员卡片） ---------- */
+els.toggle.addEventListener('click', () => els.panel.classList.toggle('open'));
+
+let personSeq = 0;
+const newId = () => `p${Date.now().toString(36)}${(personSeq++).toString(36)}`;
+
+// 常用忌口/偏好预设（下拉快捷选项）
+const COMMON_TAGS = {
+  avoid: ['香菜', '动物内脏', '辣', '葱', '姜', '蒜', '洋葱', '芹菜', '韭菜',
+          '羊肉', '牛肉', '海鲜', '虾', '蟹', '鸡蛋', '牛奶', '豆制品', '菌菇',
+          '花椒', '肥肉', '生冷食物'],
+  prefer: ['偏清淡', '偏辣', '爱喝汤', '爱面食', '爱吃米饭', '偏甜', '少油',
+           '少盐', '爱火锅', '爱烧烤', '重口味', '软糯', '爽脆', '低脂', '高蛋白'],
+};
+
+// 正在编辑的标签：`${personId}:${kind}:${index}`，渲染时命中则显示为输入框
+let editingTagKey = null;
+
+function toggleMeal(id) {
+  const i = state.mealSelection.indexOf(id);
+  if (i >= 0) state.mealSelection.splice(i, 1);
+  else state.mealSelection.push(id);
+}
+
+function buildTagRow(person, kind, label) {
+  const row = document.createElement('div');
+  row.className = 'pc-row';
+  row.innerHTML = `<span class="pc-label">${label}</span>`;
+  const chips = document.createElement('div');
+  chips.className = 'chips';
+
+  person[kind].forEach((item, i) => {
+    const key = `${person.id}:${kind}:${i}`;
+    if (editingTagKey === key) {
+      // 编辑态：点击标签展开的输入框（回车/失焦保存，空值删除，Esc 取消）
+      const edit = document.createElement('input');
+      edit.className = 'chip-input editing';
+      edit.value = item;
+      edit.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitTagEdit(person, kind, i, edit.value);
+        } else if (e.key === 'Escape') {
+          editingTagKey = null;
+          renderPeopleCards();
+        }
+      });
+      edit.addEventListener('blur', () => commitTagEdit(person, kind, i, edit.value));
+      chips.appendChild(edit);
+      setTimeout(() => { edit.focus(); edit.select(); }, 0);
+      return;
+    }
+    const chip = document.createElement('span');
+    chip.className = `chip ${kind}`;
+    chip.title = '点击编辑';
+    const text = document.createElement('span');
+    text.textContent = item;
+    text.addEventListener('click', () => {
+      editingTagKey = key;
+      renderPeopleCards();
+    });
+    const del = document.createElement('button');
+    del.title = '删除';
+    del.textContent = '×';
+    del.addEventListener('click', () => {
+      person[kind].splice(i, 1);
+      editingTagKey = null;
+      renderPeopleCards();
+      renderMealChips();
+    });
+    chip.appendChild(text);
+    chip.appendChild(del);
+    chips.appendChild(chip);
+  });
+
+  // 下拉：常用选项快捷添加
+  const select = document.createElement('select');
+  select.className = 'tag-select';
+  select.innerHTML = `<option value="">常用…</option>` +
+    COMMON_TAGS[kind].map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+  select.addEventListener('change', () => {
+    const v = select.value;
+    if (v && !person[kind].includes(v)) {
+      person[kind].push(v);
+      renderPeopleCards();
+      renderMealChips();
+    } else {
+      select.value = '';  // 重复选择时仅复位
+    }
+  });
+  chips.appendChild(select);
+
+  // 自定义输入框
+  const input = document.createElement('input');
+  input.className = 'chip-input';
+  input.placeholder = '自定义…';
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && input.value.trim()) {
+      e.preventDefault();
+      const v = input.value.trim();
+      if (!person[kind].includes(v)) person[kind].push(v);
+      renderPeopleCards();
+      renderMealChips();
+    }
+  });
+  chips.appendChild(input);
+
+  row.appendChild(chips);
+  return row;
+}
+
+function commitTagEdit(person, kind, i, rawValue) {
+  const v = (rawValue || '').trim();
+  editingTagKey = null;
+  if (!v) {
+    person[kind].splice(i, 1);  // 清空保存 = 删除
+  } else if (!person[kind].includes(v) || person[kind].indexOf(v) === i) {
+    person[kind][i] = v;
+  } else {
+    person[kind].splice(i, 1);  // 改成了与现有重复的值，去重保现有
+  }
+  renderPeopleCards();
+  renderMealChips();
+}
+
+function renderPeopleCards() {
+  const box = els.peopleCards;
+  box.innerHTML = '';
+
+  state.people.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'person-card' + (state.mealSelection.includes(p.id) ? ' on' : '');
+
+    // 头部：勾选（本次用餐） + 可编辑姓名 + 删除
+    const head = document.createElement('div');
+    head.className = 'pc-head';
+    const check = document.createElement('label');
+    check.className = 'pc-check';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = state.mealSelection.includes(p.id);
+    cb.addEventListener('change', () => {
+      toggleMeal(p.id);
+      renderPeopleCards();
+      renderMealChips();
+    });
+    check.appendChild(cb);
+    check.appendChild(document.createTextNode('本次'));
+    const name = document.createElement('span');
+    name.className = 'pc-name';
+    name.contentEditable = 'true';
+    name.spellcheck = false;
+    name.textContent = p.name;
+    name.addEventListener('blur', () => {
+      const v = name.textContent.trim();
+      if (v) p.name = v;
+      else name.textContent = p.name;
+      renderMealChips();
+    });
+    name.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); name.blur(); }
+    });
+    const del = document.createElement('button');
+    del.className = 'pc-del';
+    del.title = '删除该成员';
+    del.textContent = '×';
+    del.addEventListener('click', () => {
+      state.people = state.people.filter(x => x.id !== p.id);
+      state.mealSelection = state.mealSelection.filter(id => id !== p.id);
+      renderPeopleCards();
+      renderMealChips();
+    });
+    head.appendChild(check);
+    head.appendChild(name);
+    head.appendChild(del);
+    card.appendChild(head);
+
+    card.appendChild(buildTagRow(p, 'avoid', '忌口（推荐中严格避开）'));
+    card.appendChild(buildTagRow(p, 'prefer', '口味偏好'));
+    box.appendChild(card);
+  });
+
+  // 添加成员卡
+  const addCard = document.createElement('div');
+  addCard.className = 'person-card add-card';
+  addCard.innerHTML = '<div style="font-size:22px">＋</div><div class="add-title">添加成员</div>';
+  addCard.addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.placeholder = '名字回车';
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && input.value.trim()) {
+        e.preventDefault();
+        state.people.push({ id: newId(), name: input.value.trim(), avoid: [], prefer: [] });
+        renderPeopleCards();
+        renderMealChips();
+      }
+    });
+    input.addEventListener('blur', () => renderPeopleCards());
+    addCard.innerHTML = '';
+    addCard.appendChild(input);
+    input.focus();
+  });
+  box.appendChild(addCard);
+}
+
+/* 底部「本次给谁吃」快捷勾选（与卡片勾选同一状态） */
+function renderMealChips() {
+  const box = els.mealChips;
+  box.innerHTML = '';
+  if (!state.people.length) {
+    box.innerHTML = '<span class="pref-empty">暂无成员，点右上「偏好设置」添加</span>';
+    return;
+  }
+  state.people.forEach(p => {
+    const chip = document.createElement('span');
+    chip.className = 'chip meal' + (state.mealSelection.includes(p.id) ? ' on' : '');
+    chip.textContent = p.name;
+    chip.title = p.avoid.length ? `忌口：${p.avoid.join('、')}` : '无忌口记录';
+    chip.addEventListener('click', () => {
+      toggleMeal(p.id);
+      renderPeopleCards();
+      renderMealChips();
+    });
+    box.appendChild(chip);
+  });
+}
+
+els.save.addEventListener('click', async () => {
+  els.save.disabled = true;
+  try {
+    const res = await fetch('/api/preferences', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ people: state.people }),
+    });
+    const data = await res.json();
+    state.people = data.people || [];
+    state.mealSelection = state.mealSelection.filter(id => state.people.some(p => p.id === id));
+    renderPeopleCards();
+    renderMealChips();
+    els.saveTip.textContent = '已保存 ✓';
+    setTimeout(() => (els.saveTip.textContent = ''), 2000);
+  } catch {
+    els.saveTip.textContent = '保存失败，请重试';
+  } finally {
+    els.save.disabled = false;
+  }
+});
+
+async function loadPrefs() {
+  try {
+    const res = await fetch('/api/preferences');
+    const data = await res.json();
+    state.people = data.people || [];
+  } catch {
+    state.people = [];
+  }
+  renderPeopleCards();
+  renderMealChips();
+}
+
+async function loadMode() {
+  try {
+    const res = await fetch('/api/mode');
+    const data = await res.json();
+    if (data.mock) {
+      const sub = document.querySelector('header .sub');
+      sub.textContent += ' · ⚙️ Mock 模式（不请求真实 LLM）';
+      sub.style.color = '#b8860b';
+    }
+  } catch { /* 忽略 */ }
+}
+loadPrefs();
+loadMode();
+
+/* ---------- 聊天 ---------- */
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function addBubble(role, text, isErr) {
+  const welcome = els.messages.querySelector('.welcome');
+  if (welcome) welcome.remove();
+  const msg = document.createElement('div');
+  msg.className = `msg ${role}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble' + (isErr ? ' error' : '');
+  if (role === 'user' || isErr) {
+    bubble.textContent = text;
+  } else {
+    renderMd(bubble, text);
+  }
+  msg.appendChild(bubble);
+  els.messages.appendChild(msg);
+  els.chat.scrollTop = els.chat.scrollHeight;
+  return bubble;
+}
+
+function renderMd(bubble, text) {
+  try {
+    bubble.innerHTML = DOMPurify.sanitize(marked.parse(text));
+  } catch {  // 渲染库缺失或解析异常时降级为纯文本，绝不让页面卡死
+    bubble.textContent = text;
+  }
+  els.chat.scrollTop = els.chat.scrollHeight;
+}
+
+/* 流式渲染完成后，把「### 菜名」块增强为图片卡片 */
+function enhanceDishCards(bubble) {
+  bubble.querySelectorAll('h3').forEach(h3 => {
+    const card = document.createElement('div');
+    card.className = 'dish-card';
+    h3.parentNode.insertBefore(card, h3);
+
+    // 把菜名标题及其后的内容（到下一个 h3 为止）收进卡片
+    const toMove = [h3];
+    let sib = h3;
+    while (sib.nextElementSibling && sib.nextElementSibling.tagName !== 'H3') {
+      sib = sib.nextElementSibling;
+      toMove.push(sib);
+    }
+    toMove.forEach(n => card.appendChild(n));
+
+    const dishName = h3.textContent.trim();
+    const q = encodeURIComponent(dishName);
+
+    // 搜索直达链接（纯 URL 拼接，无 API 依赖）
+    const links = document.createElement('div');
+    links.className = 'dish-links';
+    links.innerHTML =
+      `<a target="_blank" rel="noopener" href="https://search.bilibili.com/all?keyword=${q}">📺 视频教程</a>` +
+      `<a target="_blank" rel="noopener" href="https://www.xiachufang.com/search/?keyword=${q}">👨‍🍳 下厨房</a>` +
+      `<a target="_blank" rel="noopener" href="https://www.douguo.com/search/recipes/${q}">📖 豆果美食</a>`;
+    card.appendChild(links);
+
+    // 优先本地菜谱库（步骤级图文），未命中降级 Commons 成品图
+    fetch('/api/recipe?name=' + q)
+      .then(r => (r.ok ? r.json() : null))
+      .then(rec => {
+        if (rec && rec.steps && rec.steps.length) return renderLocalRecipe(card, rec, links);
+        return renderCommonsCover(card, dishName);
+      })
+      .catch(() => renderCommonsCover(card, dishName));
+  });
+}
+
+/* 图片加载失败时显示占位提示，便于诊断网络/代理问题 */
+function markImgError(img, label) {
+  img.addEventListener('error', () => {
+    const tip = document.createElement('div');
+    tip.className = 'img-error';
+    tip.textContent = `⚠️ ${label}加载失败（检查网络/代理是否拦截了 127.0.0.1 的图片请求）`;
+    img.replaceWith(tip);
+  });
+}
+
+/* 本地菜谱库命中：成品图 + 食材清单（含用量）+ 每步骤配图 */
+function renderLocalRecipe(card, rec, links) {
+  const head = card.querySelector('h3');
+  let last = head;  // 依次在上一元素后插入：cover -> source -> ingredients -> steps
+  const insertAfter = (el) => {
+    last.after(el);
+    last = el;
+  };
+
+  if (rec.cover) {
+    const cover = document.createElement('img');
+    cover.className = 'dish-cover';
+    cover.src = rec.cover;
+    cover.alt = rec.name;
+    markImgError(cover, '成品图');
+    insertAfter(cover);
+  }
+
+  const src = document.createElement('div');
+  src.className = 'dish-source';
+  src.innerHTML = rec.source
+    ? `📷 步骤图来自本地菜谱库 · <a href="${rec.source}" target="_blank" rel="noopener">原谱：${rec.name}</a>`
+    : '📷 步骤图来自本地菜谱库';
+  insertAfter(src);
+
+  // 食材清单：每样标注用量
+  if (rec.ingredients && rec.ingredients.length) {
+    const ing = document.createElement('div');
+    ing.className = 'dish-ingredients';
+    ing.innerHTML = rec.ingredients.map(g => {
+      const items = g.items
+        .map(it => escapeHtml(it.name + (it.amount ? ' ' + it.amount : '')))
+        .join('、');
+      return `<div><b>${escapeHtml(g.kind)}</b>${items}</div>`;
+    }).join('');
+    insertAfter(ing);
+  }
+
+  // 步骤区（图文）
+  const stepsWrap = document.createElement('div');
+  stepsWrap.className = 'dish-steps';
+  rec.steps.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'dish-step';
+    const no = document.createElement('span');
+    no.className = 'step-no';
+    no.textContent = i + 1;
+    row.appendChild(no);
+    if (s.img_local) {
+      const im = document.createElement('img');
+      im.src = s.img_local;
+      im.alt = '步骤' + (i + 1);
+      im.loading = 'lazy';
+      markImgError(im, '步骤图');
+      row.appendChild(im);
+    }
+    const tx = document.createElement('span');
+    tx.className = 'step-text';
+    tx.textContent = s.text;
+    row.appendChild(tx);
+    stepsWrap.appendChild(row);
+  });
+  insertAfter(stepsWrap);
+}
+
+/* 本地库未命中：先 Commons 成品图（后端已转存本地），再本地库主食材参考图，都不行则纯文字 */
+function renderCommonsCover(card, dishName) {
+  const imgWrap = document.createElement('div');
+  imgWrap.className = 'dish-img-wrap';
+  imgWrap.innerHTML = '<span class="ph">🖼 正在找这道菜的图片…</span>';
+  const img = document.createElement('img');
+  img.className = 'dish-img';
+  img.alt = dishName;
+  imgWrap.appendChild(img);
+  card.insertBefore(imgWrap, card.firstChild);
+  const giveUp = () => imgWrap.remove();
+
+  fetch('/api/dish-image?name=' + encodeURIComponent(dishName))
+    .then(r => (r.ok ? r.json() : null))
+    .catch(() => null)
+    .then(d => {
+      if (d && d.url) return { url: d.url };
+      // Commons 查不到：本地库按主食材找相近的菜借成品图
+      return fetch('/api/recipe-ref?name=' + encodeURIComponent(dishName))
+        .then(r => (r.ok ? r.json() : null))
+        .catch(() => null);
+    })
+    .then(hit => {
+      if (!hit || (!hit.url && !hit.cover)) return giveUp();
+      let caption = null;
+      if (hit.cover) {  // 参考图是另一道菜的成品，注明借图来源
+        caption = document.createElement('div');
+        caption.className = 'dish-source';
+        caption.innerHTML = '📷 参考图：' + (hit.source
+          ? `<a href="${escapeHtml(hit.source)}" target="_blank" rel="noopener">${escapeHtml(hit.name)}</a>`
+          : escapeHtml(hit.name));
+        imgWrap.after(caption);
+      }
+      img.src = hit.cover || hit.url;
+      img.onload = () => imgWrap.classList.add('loaded');
+      img.onerror = () => { imgWrap.remove(); if (caption) caption.remove(); };
+    });
+}
+
+const IDLE_TIMEOUT_MS = 60000;  // 60 秒无新内容即主动中断
+
+async function sendMessage() {
+  const text = els.input.value.trim();
+  if (!text || state.busy) return;
+  state.busy = true;
+  els.send.disabled = true;
+  els.input.value = '';
+  els.input.style.height = 'auto';
+
+  let bubble = null;
+  let acc = '';
+  let err = null;
+
+  try {
+    addBubble('user', text);
+    bubble = addBubble('assistant', '');
+
+    // 空闲超时：60 秒内没有任何新内容（含首字节）就 abort
+    const controller = new AbortController();
+    const idleTimer = { id: null };
+    const armIdleTimer = () => {
+      clearTimeout(idleTimer.id);
+      idleTimer.id = setTimeout(() => controller.abort(), IDLE_TIMEOUT_MS);
+    };
+    armIdleTimer();
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, history: state.history, people: state.mealSelection }),
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error(`服务异常（HTTP ${res.status}）`);
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        armIdleTimer();  // 收到任何字节都重置空闲计时
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop();
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const payload = line.slice(6);
+          if (payload === '[DONE]') continue;
+          try {
+            const obj = JSON.parse(payload);
+            if (obj.error) { err = obj.error; }
+            else if (obj.delta) {
+              acc += obj.delta;
+              renderMd(bubble, acc);
+            }
+          } catch { /* 忽略不完整片段 */ }
+        }
+      }
+    } catch (e) {
+      if (controller.signal.aborted) {
+        err = acc
+          ? '⚠️ 响应超时已中断（60 秒无新内容），以上为已收到的部分'
+          : '⚠️ 请求超时已中断（60 秒无响应），请检查网络或 LLM 服务后重试';
+      } else {
+        err = e.message || String(e);
+      }
+    } finally {
+      clearTimeout(idleTimer.id);
+    }
+
+    if (err) {
+      const msgRow = bubble.parentElement;
+      if (acc) renderMd(bubble, acc);
+      else bubble.remove();  // 无内容时移除空白气泡，只显示错误提示
+      const tip = document.createElement('div');
+      tip.className = 'bubble error';
+      tip.style.marginTop = '8px';
+      tip.textContent = err;
+      msgRow.appendChild(tip);
+    } else if (!acc) {
+      renderMd(bubble, '_（模型没有返回内容，请重试）_');
+    }
+
+    // 流式输出结束后，把「### 菜名」块增强为图片卡片（含部分输出的超时场景）
+    if (acc) enhanceDishCards(bubble);
+
+    if (!err || acc) {
+      state.history.push({ role: 'user', content: text });
+      state.history.push({ role: 'assistant', content: acc || '（空回复）' });
+    }
+  } catch (e) {
+    // 任何未预料的异常也要给出可见反馈，而不是无声卡死
+    try {
+      const tip = document.createElement('div');
+      tip.className = 'bubble error';
+      tip.textContent = '页面脚本异常：' + (e.message || e);
+      els.messages.appendChild(tip);
+    } catch { /* ignore */ }
+  } finally {
+    state.busy = false;
+    els.send.disabled = false;
+    els.input.focus();
+  }
+}
+
+els.send.addEventListener('click', sendMessage);
+
+/* 图片点击放大（事件委托，覆盖动态插入的卡片图片；Esc/点击遮罩关闭） */
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+document.body.addEventListener('click', e => {
+  const img = e.target && e.target.closest && e.target.closest('.dish-card img');
+  if (img && img.src && img.complete && img.naturalWidth > 0) {
+    lightboxImg.src = img.src;
+    lightbox.classList.add('open');
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') lightbox.classList.remove('open');
+});
+els.input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+els.input.addEventListener('input', () => {
+  els.input.style.height = 'auto';
+  els.input.style.height = Math.min(els.input.scrollHeight, 140) + 'px';
+});
+</script>
+</body>
+</html>

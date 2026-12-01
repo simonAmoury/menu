@@ -1,0 +1,42 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/library/library",
+    "pages/community/community",
+    "pages/mine/mine",
+    "pages/prefs/prefs",
+    "pages/family/family",
+    "pages/inventory/inventory",
+    "pages/profile/profile",
+    "pages/repertoire/repertoire",
+    "pages/dishDetail/dishDetail",
+    "pages/scan/scan",
+    "pages/history/history",
+    "pages/historyDetail/historyDetail"
+  ],
+  "window": {
+    "navigationBarTitleText": "私人菜谱助手",
+    "navigationBarBackgroundColor": "#fff8f1",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#faf2ea"
+  },
+  "permission": {
+    "scope.userFuzzyLocation": {
+      "desc": "用于获取你所在城市，结合当地天气推荐应季菜品"
+    }
+  },
+  "requiredPrivateInfos": ["getFuzzyLocation"],
+  "tabBar": {
+    "color": "#9a918a",
+    "selectedColor": "#e8734a",
+    "backgroundColor": "#fffbf7",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "推荐" },
+      { "pagePath": "pages/library/library", "text": "菜库" },
+      { "pagePath": "pages/community/community", "text": "社区" },
+      { "pagePath": "pages/mine/mine", "text": "我的" }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,7 @@
+{
+  "envId": "你的云托管环境ID",
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "cloudrun": {
+    "name": "menu-api"
+  }
+}

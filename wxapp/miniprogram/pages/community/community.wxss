@@ -1,0 +1,237 @@
+page {
+  background: #faf2ea;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 24rpx 28rpx calc(40rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+/* 头部统计卡 */
+.hero {
+  background: linear-gradient(135deg, #f08a5d 0%, #e8734a 100%);
+  border-radius: 28rpx;
+  padding: 32rpx 30rpx 28rpx;
+  color: #fff;
+  box-shadow: 0 10rpx 28rpx rgba(232, 115, 74, 0.24);
+}
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hero-title {
+  font-size: 40rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+.seg {
+  display: flex;
+  padding: 4rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.22);
+}
+.seg-item {
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.9);
+  transition: all 0.2s;
+}
+.seg-item.on {
+  background: #fff;
+  color: #c9562b;
+  font-weight: 600;
+}
+.hero-day {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  opacity: 0.86;
+}
+.hero-stats {
+  margin-top: 26rpx;
+  display: flex;
+  align-items: center;
+}
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.stat-n {
+  font-size: 46rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.stat-t {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  opacity: 0.86;
+}
+.stat-line {
+  width: 2rpx;
+  height: 56rpx;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+/* 状态 */
+.state {
+  margin-top: 120rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #9a918a;
+}
+.state-btn {
+  margin: 24rpx auto 0;
+  width: 160rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  border-radius: 999rpx;
+  background: #fdf1e6;
+  color: #c9562b;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+/* 空态 */
+.empty {
+  margin-top: 90rpx;
+  padding: 48rpx 32rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  text-align: center;
+}
+.empty-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #3a3530;
+}
+.empty-sub {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #9a918a;
+  line-height: 1.6;
+}
+.empty-btn {
+  margin: 30rpx auto 0;
+  width: 340rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #f08a5d 0%, #e8734a 100%);
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 600;
+  box-shadow: 0 6rpx 16rpx rgba(232, 115, 74, 0.28);
+}
+
+/* 榜单 */
+.list {
+  margin-top: 24rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 0 24rpx 8rpx;
+  box-shadow: 0 6rpx 20rpx rgba(180, 150, 120, 0.06);
+}
+.list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 26rpx 4rpx 10rpx;
+}
+.list-title {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #6f665e;
+  letter-spacing: 1rpx;
+}
+.list-count {
+  font-size: 21rpx;
+  color: #b3a79c;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 4rpx;
+  border-bottom: 2rpx solid #f6ede4;
+}
+.row:last-child {
+  border-bottom: none;
+}
+.row-first .row-name {
+  color: #c9562b;
+}
+
+.rank {
+  flex: none;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #b3a79c;
+  background: #f7f1ea;
+}
+.r1 {
+  color: #fff;
+  background: linear-gradient(135deg, #f08a5d, #e8734a);
+  box-shadow: 0 4rpx 10rpx rgba(232, 115, 74, 0.3);
+}
+.r2 { color: #fff; background: #f0a078; }
+.r3 { color: #fff; background: #f5bd95; }
+
+.cover-wrap {
+  flex: none;
+  width: 88rpx;
+  height: 88rpx;
+  margin-left: 18rpx;
+  border-radius: 18rpx;
+  overflow: hidden;
+  background: #f7f1ea;
+}
+.cover {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.cover.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fbe8d6 0%, #f4d6b6 100%);
+}
+.ph-emoji {
+  font-size: 38rpx;
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 20rpx;
+}
+.row-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #3a3530;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-meta {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #a89d92;
+}
+
+.foot {
+  margin-top: 28rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: #b3a79c;
+  line-height: 1.6;
+}

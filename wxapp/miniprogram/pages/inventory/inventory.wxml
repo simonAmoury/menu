@@ -1,0 +1,16 @@
+<view class="wrap">
+  <view class="head-tip">录入冰箱里现有的食材，推荐时会优先用掉它们，并标注每道菜还缺什么。</view>
+
+  <view class="card">
+    <view class="card-title">🧊 现有食材（{{inventory.length}} 种）</view>
+    <view wx:if="{{inventory.length}}" class="tags">
+      <view wx:for="{{inventory}}" wx:key="*this" class="tag"
+            bindtap="removeInventory" data-t="{{item}}">{{item}} ×</view>
+    </view>
+    <view wx:else class="empty">还没有录入，录入后推荐会用上它们</view>
+    <input class="inv-input" value="{{invInput}}" bindinput="onInvInput" bindconfirm="addInventory"
+           confirm-type="done" placeholder="输入食材名，回车添加，如：鸡蛋 / 五花肉" />
+  </view>
+
+  <view class="foot-tip">想批量录入？在「我的 → 扫小票入库」拍照，自动识别并加入库存。</view>
+</view>

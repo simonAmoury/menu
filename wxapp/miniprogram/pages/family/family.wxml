@@ -1,0 +1,40 @@
+<view class="wrap">
+  <view class="head-tip">家人加入后，忌口偏好、冰箱库存、菜品反馈与对话记忆全部共享。</view>
+
+  <!-- 已有家庭 -->
+  <view wx:if="{{family}}" class="card">
+    <view class="fam-head">
+      <view class="fam-main">
+        <view class="fam-name">{{family.name}}</view>
+        <view class="fam-meta">{{family.memberCount}} 位成员 · {{family.isOwner ? '我创建的' : '我是成员'}}</view>
+      </view>
+      <view class="fam-code" bindtap="copyCode">{{family.code}}<text class="copy-ico">⧉</text></view>
+    </view>
+
+    <view class="hint">把邀请码发给家人，对方在本页输入即可加入，自动同步全部配置与历史记忆。</view>
+
+    <view class="acts">
+      <view wx:if="{{family.isOwner}}" class="btn" bindtap="renameFamily">改名</view>
+      <view class="btn" bindtap="copyCode">复制邀请码</view>
+      <view class="btn danger" bindtap="leaveFamily">退出家庭</view>
+    </view>
+  </view>
+
+  <!-- 还没有家庭 -->
+  <view wx:else class="card">
+    <view class="empty-title">还没有家庭</view>
+    <view class="hint">创建家庭后把邀请码发给家人，即可共享忌口偏好、库存和对话记忆。</view>
+    <view class="acts">
+      <view class="btn primary" bindtap="createFamily">创建家庭</view>
+    </view>
+
+    <view class="join-row">
+      <input class="join-input" type="number" maxlength="6" value="{{joinCode}}"
+             bindinput="onJoinInput" bindconfirm="joinFamily" confirm-type="done"
+             placeholder="输入 6 位邀请码加入" />
+      <view class="btn" bindtap="joinFamily">加入</view>
+    </view>
+  </view>
+
+  <view class="foot-tip">家庭数据由创建者与成员共享；退出后不再接收家人的更新。</view>
+</view>

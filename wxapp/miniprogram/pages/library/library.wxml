@@ -1,0 +1,66 @@
+<view class="page">
+  <!-- 搜索 -->
+  <view class="search-row">
+    <view class="search-icon">🔍</view>
+    <input class="search-input" value="{{kw}}" bindinput="onSearchInput" bindconfirm="onSearchConfirm"
+           confirm-type="search" placeholder="搜索菜名，如：排骨" />
+  </view>
+
+  <view class="body">
+    <!-- 左侧大类导轨（美团式） -->
+    <scroll-view scroll-y class="rail">
+      <view class="rail-item {{activeGroup === '' ? 'on' : ''}}" bindtap="tapGroup" data-name="">
+        <text>全部</text>
+      </view>
+      <view wx:for="{{groups}}" wx:key="name"
+            class="rail-item {{activeGroup === item.name ? 'on' : ''}}"
+            bindtap="tapGroup" data-name="{{item.name}}">
+        <text class="rail-name">{{item.name}}</text>
+        <text class="rail-count">{{item.count}}</text>
+      </view>
+    </scroll-view>
+
+    <!-- 右侧：子分类 + 网格 -->
+    <scroll-view scroll-y class="content" bindscrolltolower="loadMore" lower-threshold="300">
+      <view wx:if="{{activeGroup && leaves.length}}" class="subwrap">
+        <view class="cat-chip sub {{activeCat === '' ? 'on' : ''}}" bindtap="tapCat" data-name="">全部{{activeGroup}}</view>
+        <view wx:for="{{leaves}}" wx:key="name"
+              class="cat-chip sub {{activeCat === item.name ? 'on' : ''}}"
+              bindtap="tapCat" data-name="{{item.name}}">{{item.name}} {{item.count}}</view>
+      </view>
+
+      <view class="count-bar" wx:if="{{total}}">共 {{total}} 道<span class="sep">·</span>我的菜谱 {{libCount}}</view>
+
+      <view wx:if="{{loading && !items.length}}" class="tip">加载中…</view>
+
+      <view wx:elif="{{error}}" class="tip err">
+        <view>加载失败：{{error}}</view>
+        <view class="err-hint">请确认 recipes 云函数已重新部署（本页需要其新版接口）</view>
+        <button class="retry" bindtap="retry">重试</button>
+      </view>
+
+      <view wx:elif="{{!items.length}}" class="tip">没有匹配的菜谱，换个筛选条件试试</view>
+
+      <view wx:else class="grid">
+        <view wx:for="{{items}}" wx:key="name" class="cell" bindtap="openDetail" data-name="{{item.name}}">
+          <view class="imgwrap">
+            <image wx:if="{{item.cover}}" class="cell-img" src="{{item.cover}}" mode="aspectFill" lazy-load />
+            <view wx:else class="cell-img ph">🍳</view>
+            <view class="lib-badge {{item.inLib ? 'on' : ''}}" catchtap="toggleLib" data-name="{{item.name}}">
+              {{item.inLib ? '✓ 已在菜谱' : '＋ 加入菜谱'}}
+            </view>
+          </view>
+          <view class="cell-name">{{item.name}}</view>
+          <view class="cell-cat">{{item.cat}}</view>
+          <view class="cell-meta">
+            <text wx:if="{{item.calories || item.calories === 0}}" class="cell-cal">约 {{item.calories}} 千卡</text>
+            <text wx:if="{{item.kind === 'condiment'}}" class="kind-badge">配料/蘸料</text>
+          </view>
+        </view>
+        <view wx:if="{{loadingMore}}" class="tip span2">加载更多…</view>
+        <view wx:if="{{noMore && items.length}}" class="tip span2">— 没有更多了 —</view>
+      </view>
+      <view class="bottom-pad"></view>
+    </scroll-view>
+  </view>
+</view>

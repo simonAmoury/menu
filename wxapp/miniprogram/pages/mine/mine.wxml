@@ -1,0 +1,86 @@
+<view class="page">
+  <!-- 家庭概览（仅展示，管理入口在下方一行） -->
+  <view class="hero">
+    <view class="hero-icon ic ic-family-white"></view>
+    <view class="hero-main">
+      <view class="hero-title">{{family ? family.name : '还没有家庭'}}</view>
+      <view class="hero-sub">{{family ? family.memberCount + ' 位家人共享配置与记忆' : '创建或加入家庭，共享偏好与记忆'}}</view>
+    </view>
+  </view>
+
+  <view class="group">
+    <view class="group-title">家庭与口味</view>
+    <view class="rows">
+      <view class="row" bindtap="gotoFamily">
+        <view class="row-icon ic ic-family"></view>
+        <view class="row-main">
+          <text class="row-title">家庭共享</text>
+          <text class="row-sub">{{family ? '邀请码 ' + family.code + ' · 管理家人' : '创建家庭或输入邀请码加入'}}</text>
+        </view>
+        <text class="arrow">›</text>
+      </view>
+      <view class="row" bindtap="gotoPrefs">
+        <view class="row-icon ic ic-avoid"></view>
+        <view class="row-main">
+          <text class="row-title">成员与忌口偏好</text>
+          <text class="row-sub">{{peopleCount}} 位家人 · 可添加忌口/偏好</text>
+        </view>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="group">
+    <view class="group-title">厨房</view>
+    <view class="rows">
+      <view class="row" bindtap="gotoInventory">
+        <view class="row-icon ic ic-fridge"></view>
+        <view class="row-main">
+          <text class="row-title">冰箱库存</text>
+          <text class="row-sub">{{invCount ? invCount + ' 种食材，推荐优先用掉' : '还没录入食材'}}</text>
+        </view>
+        <text class="arrow">›</text>
+      </view>
+      <view class="row" bindtap="gotoScan">
+        <view class="row-icon ic ic-receipt"></view>
+        <view class="row-main">
+          <text class="row-title">扫小票入库</text>
+          <text class="row-sub">拍照识别购物清单，自动加进库存</text>
+        </view>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="group">
+    <view class="group-title">我的记录</view>
+    <view class="rows">
+      <view class="row" bindtap="gotoRepertoire">
+        <view class="row-icon ic ic-book"></view>
+        <view class="row-main">
+          <text class="row-title">我的菜谱</text>
+          <text class="row-sub">{{libCount}} 道会做的菜</text>
+        </view>
+        <text class="arrow">›</text>
+      </view>
+      <view class="row" bindtap="gotoHistory">
+        <view class="row-icon ic ic-clock"></view>
+        <view class="row-main">
+          <text class="row-title">历史会话</text>
+          <text class="row-sub">回看往期推荐</text>
+        </view>
+        <text class="arrow">›</text>
+      </view>
+      <view class="row" bindtap="gotoProfile">
+        <view class="row-icon ic ic-brain"></view>
+        <view class="row-main">
+          <text class="row-title">AI 画像档案</text>
+          <text class="row-sub">{{profileCount ? profileCount + ' 条习惯记录' : '聊几轮后自动生成'}}</text>
+        </view>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-pad"></view>
+</view>

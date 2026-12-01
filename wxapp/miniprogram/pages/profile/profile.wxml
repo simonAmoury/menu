@@ -1,0 +1,72 @@
+<view class="wrap">
+  <!-- 头部状态卡 -->
+  <view class="hero">
+    <view class="hero-icon">🧠</view>
+    <view class="hero-main">
+      <view class="hero-title">{{activePid ? activeName + '的画像' : '家庭通用画像'}}</view>
+      <view class="hero-sub">
+        {{hasAny ? onCount + ' 条生效' + (coolCount ? ' · ' + coolCount + ' 条暂避中' : '') + (updatedAtText ? ' · ' + updatedAtText + ' 更新' : '') : '还没有生成'}}
+      </view>
+    </view>
+    <view class="hero-badge">启用条目注入推荐</view>
+  </view>
+
+  <!-- 按人切换：每个人一份画像，推荐时只取本次选中的人 -->
+  <scroll-view wx:if="{{persons.length}}" class="tabs" scroll-x>
+    <view class="tabs-inner">
+      <view class="tab {{activePid ? '' : 'on'}}" bindtap="switchPerson" data-pid="">通用</view>
+      <view wx:for="{{persons}}" wx:key="id" class="tab {{activePid === item.id ? 'on' : ''}}"
+            bindtap="switchPerson" data-pid="{{item.id}}">{{item.name}}</view>
+    </view>
+  </scroll-view>
+  <view wx:if="{{persons.length}}" class="tab-tip">每个人的画像独立保存；推荐时只使用本次选中的人的画像，不会互相串用。</view>
+
+  <!-- 画像条目：点按弹状态菜单 -->
+  <view wx:if="{{hasAny}}" class="list">
+    <view wx:for="{{items}}" wx:key="index" class="item {{item.eff !== 'on' ? 'dim' : ''}}"
+          bindtap="tapItem" data-idx="{{index}}">
+      <view class="item-main">
+        <view class="item-text">{{item.text}}</view>
+        <view class="item-src">来源：{{item.src}}{{item.timeText ? ' · ' + item.timeText : ''}}{{item.statusText ? ' · ' + item.statusText : ''}}</view>
+      </view>
+      <view class="state {{item.eff}}">
+        {{item.eff === 'on' ? '生效' : item.eff === 'cool' ? '暂避' : item.eff === 'expired' ? '过期' : '停用'}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:else class="empty">
+    <view class="empty-icon">🍽️</view>
+    <view class="empty-title">{{activePid ? activeName + '的画像还是空的' : '档案还是空的'}}</view>
+    <view class="empty-sub">{{activePid ? '选中 ' + activeName + ' 一起推荐几次，或手动添加 TA 的忌口和口味。' : '正常聊几次「今晚吃什么」，AI 会自动总结出习惯；也可以现在就从最近对话生成，或手动添加。'}}</view>
+  </view>
+
+  <!-- 历史档案：带时间线的总结，点开看当条全部内容 -->
+  <view wx:if="{{hasArchive}}" class="archive">
+    <view class="sec-head">
+      <text class="sec-title">历史档案</text>
+      <text class="sec-sub">{{archive.length}} 条 · 最新在上 · 点开看全文</text>
+    </view>
+    <view wx:for="{{archive}}" wx:key="key" class="arc-item" bindtap="showArchive" data-idx="{{index}}">
+      <view class="arc-rail">
+        <view class="arc-dot"></view>
+      </view>
+      <view class="arc-main">
+        <view class="arc-date">{{item.dateText}}</view>
+        <view class="arc-text">{{item.text}}</view>
+      </view>
+      <view class="arc-more">›</view>
+    </view>
+  </view>
+
+  <!-- 操作区 -->
+  <view class="actions">
+    <button class="btn ghost" bindtap="addItem">＋ 添加一条</button>
+    <button class="btn ghost {{refreshing ? 'disabled' : ''}}" bindtap="refreshFromChats" disabled="{{refreshing}}">
+      {{refreshing ? '总结中…' : '🔄 总结新对话'}}
+    </button>
+  </view>
+
+  <view class="foot-tip">点条目可设置：今天别推 / 这周少推 / 这个月少推（到期自动恢复）/ 长期停用，或「查看详情」看完整来源与时间。「总结新对话」只处理还没总结过的会话，并把结果并入历史档案、按时间压缩。偏好是硬性忌口；档案只是软性参考。</view>
+</view>

@@ -1,0 +1,59 @@
+<view class="page">
+
+  <view class="hero">
+    <view class="hero-top">
+      <view class="hero-title">{{range === 1 ? '今日厨榜' : '近 7 天厨榜'}}</view>
+      <view class="seg">
+        <view class="seg-item {{range === 1 ? 'on' : ''}}" data-days="1" bindtap="switchRange">今天</view>
+        <view class="seg-item {{range === 7 ? 'on' : ''}}" data-days="7" bindtap="switchRange">近 7 天</view>
+      </view>
+    </view>
+    <view class="hero-day">{{dayLabel || '今天'}}</view>
+    <view class="hero-stats">
+      <view class="stat">
+        <text class="stat-n">{{totalDishes}}</text>
+        <text class="stat-t">道菜上榜</text>
+      </view>
+      <view class="stat-line"></view>
+      <view class="stat">
+        <text class="stat-n">{{totalCookers}}</text>
+        <text class="stat-t">人下厨</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state">正在统计今天的灶台…</view>
+
+  <view wx:elif="{{error}}" class="state">
+    {{error}}
+    <view class="state-btn" bindtap="load">重试</view>
+  </view>
+
+  <view wx:elif="{{!items.length}}" class="empty">
+    <view class="empty-title">{{range === 1 ? '今天还没有人开火' : '近 7 天还没有人开火'}}</view>
+    <view class="empty-sub">去推荐页选一桌，点「做这道菜」就能上榜</view>
+    <view class="empty-btn" bindtap="goRecommend">看看今晚吃什么</view>
+  </view>
+
+  <view wx:else class="list">
+    <view class="list-head">
+      <text class="list-title">全部菜品</text>
+      <text class="list-count">共 {{totalDishes}} 道</text>
+    </view>
+    <view wx:for="{{items}}" wx:key="name" class="row {{index === 0 ? 'first' : ''}}">
+      <view class="rank r{{index < 3 ? index + 1 : 'n'}}">{{index + 1}}</view>
+      <view class="cover-wrap" data-cover="{{item.cover}}" data-name="{{item.name}}" bindtap="previewCover">
+        <image wx:if="{{item.cover}}" class="cover" src="{{item.cover}}" mode="aspectFill" lazy-load="true"/>
+        <view wx:else class="cover placeholder">
+          <text class="ph-emoji">🍳</text>
+        </view>
+      </view>
+      <view class="row-main">
+        <view class="row-name">{{item.name}}</view>
+        <view class="row-meta">共 {{item.times}} 次 · {{item.users}} 人下厨</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="foot">统计范围：全站用户 · 按菜名归并 · 同一人{{range === 1 ? '同一天' : '在周期内'}}同一道菜只计 1 人</view>
+</view>

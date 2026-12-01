@@ -1,0 +1,13 @@
+{
+  "envId": "你的云开发环境ID",
+  "functionRoot": "cloudfunctions",
+  "functions": [
+    { "name": "chat",      "timeout": 60, "memorySize": 256 },
+    { "name": "prefs",     "timeout": 30, "memorySize": 128 },
+    { "name": "recipes",   "timeout": 60, "memorySize": 256 },
+    { "name": "dishes",    "timeout": 30, "memorySize": 128 },
+    { "name": "dishimage", "timeout": 30, "memorySize": 128 },
+    { "name": "ocr",       "timeout": 60, "memorySize": 256 },
+    { "name": "chats",     "timeout": 15, "memorySize": 128 }
+  ]
+}
